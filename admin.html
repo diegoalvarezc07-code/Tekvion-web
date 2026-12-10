@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2545">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+
+  <!-- ============ SEGURIDAD CSP & HTTPS ============ -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://api.tekvion.cl; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;">
+
+  <title>Tekvion Admin | Monitor en Tiempo Real</title>
+
+  <!-- ============ FAVICON ============ -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/webp" href="/logo.webp">
+  <link rel="apple-touch-icon" href="/logo.png">
+
+  <!-- ============ FUENTES ============ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+
+  <style>
+    :root {
+      --navy-dark: #06152a;
+      --navy-primary: #0b2545;
+      --navy-light: #133863;
+      --steel-blue: #4a7c9d;
+      --orange-cta: #ff6b00;
+      --orange-hover: #e65c00;
+      --orange-glow: rgba(255, 107, 0, 0.35);
+      --orange-soft: rgba(255, 107, 0, 0.1);
+      --bg-light: #f4f7f6;
+      --bg-white: #ffffff;
+      --text-main: #102a43;
+      --text-muted: #486581;
+      --border-subtle: #d9e2ec;
+      --whatsapp-green: #25D366;
+      --success-green: #10b981;
+      --danger-red: #ef4444;
+
+      --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --shadow-sm: 0 4px 12px rgba(11, 37, 69, 0.05);
+      --shadow-md: 0 12px 28px rgba(11, 37, 69, 0.08);
+      --shadow-lg: 0 20px 45px rgba(11, 37, 69, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+    body {
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background-color: var(--bg-light);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      color: var(--navy-primary);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-left: clamp(16px, 4vw, 24px);
+      padding-right: clamp(16px, 4vw, 24px);
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy-primary) 50%, var(--navy-dark) 100%);
+      color: #ffffff;
+      font-size: clamp(0.72rem, 1.5vw, 0.85rem);
+      font-weight: 500;
+      padding: 9px clamp(12px, 3vw, 20px);
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .top-bar strong { color: #ffb073; font-weight: 700; }
+
+    /* HEADER */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 16px rgba(11, 37, 69, 0.05);
+    }
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      gap: 12px;
+    }
+    .logo-link { display: inline-flex; align-items: center; gap: 10px; }
+    .logo-link img { height: clamp(32px, 6vw, 40px); width: auto; max-width: 140px; object-fit: contain; }
+    .logo-fallback {
+      display: none;
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      letter-spacing: -0.03em;
+    }
+    .logo-fallback span { color: var(--orange-cta); }
+    .admin-pill {
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange-cta);
+      background: var(--orange-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* BOTONES */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .btn-primary {
+      background-color: var(--orange-cta);
+      color: #ffffff;
+      box-shadow: 0 8px 22px var(--orange-glow);
+    }
+    .btn-primary:hover {
+      background-color: var(--orange-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(255, 107, 0, 0.45);
+    }
+    .btn-navy { background-color: var(--navy-primary); color: #ffffff; }
+    .btn-navy:hover { background-color: var(--navy-light); transform: translateY(-1px); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy-primary);
+      border-color: var(--border-subtle);
+    }
+    .btn-outline:hover { border-color: var(--navy-primary); background: var(--bg-light); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: #b91c1c;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.18); }
+    .btn-sm { min-height: 36px; padding: 7px 13px; font-size: 0.82rem; }
+
+    /* LOGIN SECTION */
+    .login-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(32px, 6vw, 64px) 16px;
+      background: radial-gradient(circle at 85% 20%, rgba(74, 124, 157, 0.25) 0%, transparent 45%),
+                  linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 60%, #133660 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border-top: 6px solid var(--orange-cta);
+      padding: clamp(24px, 5vw, 36px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    }
+    .login-eyebrow {
+      display: inline-block;
+      font-family: var(--font-heading);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--orange-cta);
+      background: var(--orange-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .login-card h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 8px; }
+    .login-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 22px; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      min-height: 46px;
+      background: var(--bg-light);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+    .field input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--orange-cta);
+      box-shadow: 0 0 0 3px var(--orange-soft);
+    }
+    .login-card .btn { width: 100%; margin-top: 4px; }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 1.3em;
+      text-align: center;
+    }
+
+    /* DASHBOARD */
+    .dashboard-main { flex: 1; padding-bottom: 48px; }
+
+    .dash-banner {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 65%, #133660 100%);
+      color: #ffffff;
+      padding: clamp(28px, 4vw, 44px) 0;
+      margin-bottom: 28px;
+    }
+    .dash-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .dash-banner h1 { color: #ffffff; font-size: clamp(1.35rem, 3.5vw, 2rem); font-weight: 800; margin-bottom: 4px; }
+    .dash-banner p { color: #d9e2ec; font-size: 0.9rem; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success-green);
+      box-shadow: 0 0 10px var(--success-green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      border-top: 4px solid var(--navy-primary);
+      transition: var(--transition);
+    }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .kpi-card.wa { border-top-color: var(--whatsapp-green); }
+    .kpi-card.orange { border-top-color: var(--orange-cta); }
+    .kpi-card.steel { border-top-color: var(--steel-blue); }
+
+    .kpi-label {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: var(--navy-primary);
+      line-height: 1.1;
+    }
+    .kpi-card.orange .kpi-value { color: var(--orange-cta); }
+    .kpi-sub { display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+
+    /* TABLA DE ACTIVIDAD */
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-header h2 { font-size: 1.12rem; font-weight: 800; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--bg-light);
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      font-family: var(--font-heading);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    tr:hover td { background: rgba(255, 107, 0, 0.03); }
+
+    .ev-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-heading);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(74, 124, 157, 0.14);
+      color: var(--navy-primary);
+    }
+    .ev-badge.wa { background: rgba(37, 211, 102, 0.16); color: #15803d; }
+    .ev-badge.plan { background: var(--orange-soft); color: var(--orange-cta); }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* FOOTER */
+    .footer {
+      background-color: var(--navy-dark);
+      color: #9fb3c8;
+      padding: 24px 0;
+      text-align: center;
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .footer a { color: #ffffff; font-weight: 600; }
+    .footer a:hover { color: var(--orange-cta); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar" role="banner">
+    🔒 <strong>Área Privada Tekvion:</strong> Analítica en tiempo real conectada a servidor seguro · Cero exposición en frontend.
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container nav-container">
+      <a href="index.html" class="logo-link" aria-label="Volver a Tekvion.cl">
+        <picture>
+          <source srcset="logo.webp" type="image/webp">
+          <img id="brandLogo" src="logo.png" alt="Tekvion" width="140" height="40">
+        </picture>
+        <span class="logo-fallback" id="logoFallback">Tekvion<span>.</span></span>
+        <span class="admin-pill">Admin</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline btn-sm">← Ver Web Pública</a>
+        <button type="button" class="btn btn-navy btn-sm hidden" id="refreshBtn">Actualizar</button>
+        <button type="button" class="btn btn-danger btn-sm hidden" id="logoutBtn">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VISTA 1: INICIO DE SESIÓN -->
+  <main class="login-section" id="loginView">
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <span class="login-eyebrow">🔐 Acceso Restringido</span>
+      <h1>Panel de Control Tekvion</h1>
+      <p>Ingresa tu llave privada de administrador (`ADMIN_TOKEN`) para consultar métricas y conversiones en tiempo real.</p>
+
+      <div class="field">
+        <label for="adminToken">Contraseña / Token de Administrador</label>
+        <input type="password" id="adminToken" required placeholder="Ingresa tu token secreto">
+      </div>
+
+      <button type="submit" class="btn btn-primary">Iniciar sesión segura</button>
+      <div class="error-msg" id="loginError" role="alert"></div>
+    </form>
+  </main>
+
+  <!-- VISTA 2: PANEL EN TIEMPO REAL -->
+  <main class="dashboard-main hidden" id="dashboardView">
+    <section class="dash-banner">
+      <div class="container dash-banner-inner">
+        <div>
+          <h1>Monitor de Ventas y Visitas</h1>
+          <p>Datos sincronizados automáticamente cada 5 segundos desde Cloudflare Workers.</p>
+        </div>
+        <div class="live-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="syncStatus">Conectado en vivo</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Visitas Totales</span>
+          <strong class="kpi-value" id="kpiViews">0</strong>
+          <span class="kpi-sub">Cargas de tekvion.cl</span>
+        </div>
+        <div class="kpi-card wa">
+          <span class="kpi-label">Clics a WhatsApp</span>
+          <strong class="kpi-value" id="kpiWhatsapp">0</strong>
+          <span class="kpi-sub">Consultas directas iniciadas</span>
+        </div>
+        <div class="kpi-card orange">
+          <span class="kpi-label">Intención de Pago</span>
+          <strong class="kpi-value" id="kpiPlans">0</strong>
+          <span class="kpi-sub">Clics en Básico / Intermedio / Full</span>
+        </div>
+        <div class="kpi-card steel">
+          <span class="kpi-label">Tasa de Interacción</span>
+          <strong class="kpi-value" id="kpiRate">0%</strong>
+          <span class="kpi-sub">Leads sobre visitas totales</span>
+        </div>
+      </div>
+
+      <!-- TABLA DE EVENTOS -->
+      <section class="panel-card" aria-labelledby="recent-title">
+        <div class="panel-header">
+          <h2 id="recent-title">Actividad Reciente en Tiempo Real (Últimos 50 eventos)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y Hora (Chile)</th>
+                <th>Acción / Evento</th>
+                <th>Dispositivo</th>
+                <th>Origen del Tráfico</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="emptyState">
+            Aún no hay eventos registrados. Abre <strong>tekvion.cl</strong> en otra pestaña para registrar la primera visita.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      © 2026 Tekvion · Panel Administrativo Privado · <a href="https://tekvion.cl">tekvion.cl</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const API_STATS = 'https://api.tekvion.cl/stats';
+
+      const brandLogo = document.getElementById('brandLogo');
+      const logoFallback = document.getElementById('logoFallback');
+      if (brandLogo && logoFallback) {
+        brandLogo.addEventListener('error', () => {
+          brandLogo.style.display = 'none';
+          logoFallback.style.display = 'inline-block';
+        });
+      }
+
+      const loginView = document.getElementById('loginView');
+      const dashboardView = document.getElementById('dashboardView');
+      const loginForm = document.getElementById('loginForm');
+      const tokenInput = document.getElementById('adminToken');
+      const loginError = document.getElementById('loginError');
+      const syncStatus = document.getElementById('syncStatus');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const tableBody = document.getElementById('eventsTableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      let pollTimer = null;
+
+      const EVENT_LABELS = {
+        page_view: 'Visita a la página',
+        whatsapp_header: 'WhatsApp (Menú Superior)',
+        whatsapp_mobile: 'WhatsApp (Menú Móvil)',
+        whatsapp_hero: 'WhatsApp (Portada Principal)',
+        whatsapp_final: 'WhatsApp (Cierre Final)',
+        whatsapp_float: 'WhatsApp (Botón Flotante)',
+        whatsapp_footer: 'WhatsApp (Pie de Página)',
+        plan_basico_pago: 'Pago Plan Básico ($30.000)',
+        plan_basico_wa: 'Consulta Plan Básico WA',
+        plan_intermedio_pago: 'Pago Plan Intermedio ($49.000)',
+        plan_intermedio_wa: 'Consulta Plan Intermedio WA',
+        plan_full_pago: 'Pago Plan Full ($79.000)',
+        plan_full_wa: 'Consulta Plan Full WA',
+        demo_basico: 'Demo Molde Básico',
+        demo_intermedio: 'Demo Molde Intermedio',
+        demo_full: 'Demo Molde Full'
+      };
+
+      const getToken = () => sessionStorage.getItem('tkv_admin_session') || '';
+
+      const renderSafeRow = (item) => {
+        const tr = document.createElement('tr');
+
+        const tdTime = document.createElement('td');
+        tdTime.textContent = item.time || '-';
+
+        const tdEvent = document.createElement('td');
+        const rawEvent = String(item.event || 'evento');
+        const badge = document.createElement('span');
+        badge.className = 'ev-badge';
+        if (rawEvent.includes('whatsapp') || rawEvent.endsWith('_wa')) {
+          badge.classList.add('wa');
+        } else if (rawEvent.startsWith('plan_')) {
+          badge.classList.add('plan');
+        }
+        badge.textContent = EVENT_LABELS[rawEvent] || rawEvent;
+        tdEvent.appendChild(badge);
+
+        const tdDevice = document.createElement('td');
+        tdDevice.textContent = item.device || '-';
+
+        const tdRef = document.createElement('td');
+        tdRef.textContent = item.referrer || 'directo';
+
+        tr.append(tdTime, tdEvent, tdDevice, tdRef);
+        return tr;
+      };
+
+      const fetchStats = async (token) => {
+        const res = await fetch(API_STATS, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${token}` },
+          cache: 'no-store'
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          throw new Error('Contraseña incorrecta o sesión expirada.');
+        }
+        if (!res.ok) {
+          throw new Error('No se pudo conectar con api.tekvion.cl.');
+        }
+
+        const data = await res.json();
+        const views = Number(data.views) || 0;
+        const whatsapp = Number(data.whatsapp) || 0;
+        const plans = Number(data.plans) || 0;
+
+        document.getElementById('kpiViews').textContent = String(views);
+        document.getElementById('kpiWhatsapp').textContent = String(whatsapp);
+        document.getElementById('kpiPlans').textContent = String(plans);
+
+        const rate = views > 0 ? (((whatsapp + plans) / views) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('kpiRate').textContent = rate;
+
+        tableBody.replaceChildren();
+        const list = Array.isArray(data.recent) ? data.recent : [];
+        if (list.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          list.forEach(item => tableBody.appendChild(renderSafeRow(item)));
+        }
+
+        const now = new Date().toLocaleTimeString('es-CL');
+        syncStatus.textContent = `En vivo · ${now}`;
+      };
+
+      const startSession = async (token) => {
+        await fetchStats(token);
+        sessionStorage.setItem('tkv_admin_session', token);
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        refreshBtn.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          fetchStats(token).catch(() => {
+            syncStatus.textContent = 'Reconectando...';
+          });
+        }, 5000);
+      };
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.textContent = '';
+        const token = tokenInput.value.trim();
+        if (!token) return;
+        try {
+          await startSession(token);
+          tokenInput.value = '';
+        } catch (err) {
+          loginError.textContent = err.message;
+        }
+      });
+
+      refreshBtn.addEventListener('click', () => {
+        const token = getToken();
+        if (token) fetchStats(token).catch(() => {});
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('tkv_admin_session');
+        if (pollTimer) clearInterval(pollTimer);
+        dashboardView.classList.add('hidden');
+        refreshBtn.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        loginView.classList.remove('hidden');
+      });
+
+      const saved = getToken();
+      if (saved) {
+        startSession(saved).catch(() => sessionStorage.removeItem('tkv_admin_session'));
+      }
+    })();
+  </script>
+</body>
+</html>
